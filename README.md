@@ -12,14 +12,14 @@
 
 ## What this fork changes
 
-Based on the upstream release tagged **[`v3.0.3`](https://github.com/immich-app/immich/releases/tag/v3.0.3)**.
-Two commits are applied on top; the amd64 server image is published at
-`ghcr.io/jvandenbos/immich-server:v3.0.3-patched`.
+Based on the upstream release tagged **[`v3.4.3`](https://github.com/immich-app/immich/releases/tag/v3.4.3)**.
+Two commits are applied on top. The amd64 server image is built locally as
+`ghcr.io/jvandenbos/immich-server:v3.4.3-patched` and is not pushed to any registry.
 
 | # | Patch | Commit | What it does |
 |---|-------|--------|--------------|
-| P1 | Corrupt EXIF year crash guard | [`b8a4e07`](https://github.com/jvandenbos/immich/commit/b8a4e07) | Guards metadata extraction against photos whose EXIF year is out of range (>9999 or <1), which otherwise crashes Postgres with `time zone displacement out of range` and aborts the import. |
-| P2 | Empty import-paths data-loss guard | [`48f4ce8`](https://github.com/jvandenbos/immich/commit/48f4ce8) | Skips external-library offline detection when a library has zero import paths. Upstream v3.0.3 guards the crawl side of this, but not the offline-detection side, so a library with no import paths could soft-delete every external asset it owns. |
+| P1 | Corrupt EXIF year crash guard | [`65186ff`](https://github.com/jvandenbos/immich/commit/65186fffc) | Guards metadata extraction against photos whose EXIF year is out of range (>9999 or <1), which otherwise crashes Postgres with `time zone displacement out of range` and aborts the import. |
+| P2 | Empty import-paths data-loss guard | [`bd52a3d`](https://github.com/jvandenbos/immich/commit/bd52a3dea) | Skips external-library offline detection when a library has zero import paths. Upstream guards the crawl side of this but not offline detection: as of v3.4.3 `createLibraryMatcher` returns false for every path when `importPaths` is empty, so a library with no import paths would soft-delete every external asset it owns. |
 
 Both patches are small, defensive guards intended to be upstreamed in spirit; they change no schema
 and no user-facing behavior beyond preventing the crashes above.

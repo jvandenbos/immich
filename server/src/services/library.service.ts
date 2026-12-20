@@ -596,7 +596,10 @@ export class LibraryService extends BaseService {
     }
 
     if (validImportPaths.length === 0) {
-      this.logger.warn(`No valid import paths found for library ${library.id}`);
+      // Walking nothing would diff every asset as missing and offline the whole library
+      // (e.g. an unmounted share). Skip instead, as v3's offline check did for empty paths.
+      this.logger.warn(`No valid import paths found for library ${library.id}, skipping scan`);
+      return JobStatus.Skipped;
     }
 
     const startedAt = new Date();
